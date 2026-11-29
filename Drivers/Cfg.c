@@ -3,6 +3,7 @@
 
 #include <Drivers/Cfg.h>
 #include <Drivers/Helper.h>
+#include <Include/Linuxium.h>
 
 static volatile FwCfgDmaDescriptor FwCfg __attribute__((aligned(16)));
 
@@ -20,13 +21,13 @@ bool QemuDmaTransfer(uint32_t Control, uint32_t Length, uint64_t Address) {
 
     if (Status == 0) {
       __asm__ volatile("dmb" ::: "memory");
-      return true;
+      return LinuxiumOk;
     }
 
     if (Status & QemuCfgDmaCtlError) {
-      return false;
+      return LinuxiumFail;
     }
   }
 
-  return false;
+  return LinuxiumFail;
 }

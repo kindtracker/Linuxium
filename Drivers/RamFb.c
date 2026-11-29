@@ -1,6 +1,7 @@
 #include <Drivers/Cfg.h>
 #include <Drivers/Helper.h>
 #include <Drivers/RamFb.h>
+#include <Include/Linuxium.h>
 
 #include <stdint.h>
 #include <stdio.h>
@@ -9,10 +10,8 @@
 static FwCfgFile RamFbFile;
 static RamFbCfg RamFbConfig;
 
-void InitializeRamFb(uint32_t FrameBuffer, uint32_t Width, uint32_t Height) {
+int InitializeRamFb(uint32_t FrameBuffer, uint32_t Width, uint32_t Height) {
   uint32_t NumEntries = 0;
-
-  puts("Getting entries...");
 
   QemuDmaTransfer((QemuCfgFileDirectory << 16) | QemuCfgDmaCtlSelect |
                       QemuCfgDmaCtlRead,
@@ -24,8 +23,6 @@ void InitializeRamFb(uint32_t FrameBuffer, uint32_t Width, uint32_t Height) {
 
   int Found = 0;
 
-  puts("Reading file directory...");
-
   for (uint32_t Idx = 0; Idx < NumEntries; Idx++) {
     QemuDmaTransfer(QemuCfgDmaCtlRead, sizeof(FwCfgFile),
                     (uint64_t)(uintptr_t)&RamFbFile);
@@ -36,10 +33,8 @@ void InitializeRamFb(uint32_t FrameBuffer, uint32_t Width, uint32_t Height) {
     }
   }
 
-  puts("Directory read successfully!");
-
   if (!Found) {
-    return;
+    return LinuxiumFail;
   }
 
   const uint32_t PixelFormat = ('R') | ('G' << 8) | ('2' << 16) | ('4' << 24);
@@ -51,10 +46,10 @@ void InitializeRamFb(uint32_t FrameBuffer, uint32_t Width, uint32_t Height) {
   RamFbConfig.Height = ToBigEndian32(Height);
   RamFbConfig.Stride = ToBigEndian32(Width * 3);
 
-  puts("Loading frame buffer.");
-
   uint16_t Selector = ToBigEndian16(RamFbFile.Select);
   QemuDmaTransfer(((uint32_t)Selector << 16) | QemuCfgDmaCtlSelect |
                       QemuCfgDmaCtlWrite,
                   sizeof(RamFbConfig), (uint64_t)(uintptr_t)&RamFbConfig);
+
+  return LinuxiumOk;
 }

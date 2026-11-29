@@ -12,9 +12,9 @@ typedef struct {
   uint32_t CursorY;
 } TerminalType;
 
-void InitializeTerminal(FrameBufferType *Fb, TerminalType *Terminal);
-void TerminalRender(FrameBufferType *Fb, TerminalType *Terminal);
-void TerminalPutChar(FrameBufferType *Fb, TerminalType *Terminal,
+void InitializeTerminal(FrameBufferType *FrameBuffer, TerminalType *Terminal);
+void TerminalRender(FrameBufferType *FrameBuffer, TerminalType *Terminal);
+void TerminalPutChar(FrameBufferType *FrameBuffer, TerminalType *Terminal,
                      int Character);
-void RenderCharacter(FrameBufferType *Fb, TerminalType *Terminal, int Character,
-                     int X, int Y, uint32_t Color);
+void RenderCharacter(FrameBufferType *FrameBuffer, TerminalType *Terminal,
+                     int Character, int X, int Y, uint32_t Color);

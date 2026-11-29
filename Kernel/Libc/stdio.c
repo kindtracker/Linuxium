@@ -2,8 +2,14 @@
 
 #include <Drivers/Uart.h>
 #include <Include/Linuxium.h>
+#include <Kernel/FrameBuffer.h>
+#include <Kernel/Terminal.h>
+
+extern FrameBufferType FrameBuffer;
+extern TerminalType Terminal;
 
 int putchar(int Character) {
   UartPutc(Character);
+  TerminalPutChar(&FrameBuffer, &Terminal, Character);
   return LinuxiumOk;
 }

@@ -10,4 +10,4 @@ typedef struct __attribute__((packed)) {
   uint32_t Stride;
 } RamFbCfg;
 
-void InitializeRamFb(uint32_t FrameBuffer, uint32_t Width, uint32_t Height);
+int InitializeRamFb(uint32_t FrameBuffer, uint32_t Width, uint32_t Height);

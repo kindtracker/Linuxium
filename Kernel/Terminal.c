@@ -11,12 +11,12 @@
 
 static char TerminalScreen[60][80] = {0};
 
-void InitializeTerminal(FrameBufferType *Fb, TerminalType *Terminal) {
+void InitializeTerminal(FrameBufferType *FrameBuffer, TerminalType *Terminal) {
   Terminal->Width = 80;
   Terminal->Height = 60;
 
-  Terminal->FontWidth = Fb->Width / Terminal->Width;
-  Terminal->FontHeight = Fb->Height / Terminal->Height;
+  Terminal->FontWidth = FrameBuffer->Width / Terminal->Width;
+  Terminal->FontHeight = FrameBuffer->Height / Terminal->Height;
 
   Terminal->Screen = (char *)TerminalScreen;
   Terminal->ScreenSize = sizeof(TerminalScreen);
@@ -27,7 +27,7 @@ void InitializeTerminal(FrameBufferType *Fb, TerminalType *Terminal) {
   memset(TerminalScreen, ' ', sizeof(TerminalScreen));
 }
 
-void TerminalRender(FrameBufferType *Fb, TerminalType *Terminal) {
+void TerminalRender(FrameBufferType *FrameBuffer, TerminalType *Terminal) {
   for (uint32_t Y = 0; Y < Terminal->Height; Y++) {
     for (uint32_t X = 0; X < Terminal->Width; X++) {
       int Character = (uint8_t)TerminalScreen[Y][X];
@@ -35,14 +35,13 @@ void TerminalRender(FrameBufferType *Fb, TerminalType *Terminal) {
       uint32_t PixelX = X * Terminal->FontWidth;
       uint32_t PixelY = Y * Terminal->FontHeight;
 
-      // Clear character cell.
       for (uint32_t Sy = 0; Sy < Terminal->FontHeight; Sy++) {
         for (uint32_t Sx = 0; Sx < Terminal->FontWidth; Sx++) {
-          PutPixel(Fb, PixelX + Sx, PixelY + Sy, TerminalBackground);
+          PutPixel(FrameBuffer, PixelX + Sx, PixelY + Sy, TerminalBackground);
         }
       }
 
-      RenderCharacter(Fb, Terminal, Character, PixelX, PixelY,
+      RenderCharacter(FrameBuffer, Terminal, Character, PixelX, PixelY,
                       TerminalForeground);
     }
   }
@@ -58,7 +57,7 @@ static void TerminalScroll(TerminalType *Terminal) {
   Terminal->CursorY = Terminal->Height - 1;
 }
 
-void TerminalPutChar(FrameBufferType *Fb, TerminalType *Terminal,
+void TerminalPutChar(FrameBufferType *FrameBuffer, TerminalType *Terminal,
                      int Character) {
   if (Character == '\n') {
     Terminal->CursorX = 0;
@@ -71,8 +70,9 @@ void TerminalPutChar(FrameBufferType *Fb, TerminalType *Terminal,
       TerminalScreen[Terminal->CursorY][Terminal->CursorX] = ' ';
     }
   } else {
-    if (Character < 32 || Character >= 128)
+    if (Character < 32 || Character >= 128) {
       return;
+    }
 
     TerminalScreen[Terminal->CursorY][Terminal->CursorX] = (char)Character;
 
@@ -84,16 +84,18 @@ void TerminalPutChar(FrameBufferType *Fb, TerminalType *Terminal,
     }
   }
 
-  if (Terminal->CursorY >= Terminal->Height)
+  if (Terminal->CursorY >= Terminal->Height) {
     TerminalScroll(Terminal);
+  }
 
-  TerminalRender(Fb, Terminal);
+  TerminalRender(FrameBuffer, Terminal);
 }
 
-void RenderCharacter(FrameBufferType *Fb, TerminalType *Terminal, int Character,
-                     int X, int Y, uint32_t Color) {
-  if (Character < 0 || Character >= 128)
+void RenderCharacter(FrameBufferType *FrameBuffer, TerminalType *Terminal,
+                     int Character, int X, int Y, uint32_t Color) {
+  if (Character < 0 || Character >= 128) {
     return;
+  }
 
   for (uint32_t Sy = 0; Sy < Terminal->FontHeight; Sy++) {
     for (uint32_t Sx = 0; Sx < Terminal->FontWidth; Sx++) {
@@ -102,8 +104,9 @@ void RenderCharacter(FrameBufferType *Fb, TerminalType *Terminal, int Character,
 
       bool Bit = Font[Character][Fy] & (1 << Fx);
 
-      if (Bit)
-        PutPixel(Fb, X + Sx, Y + Sy, Color);
+      if (Bit) {
+        PutPixel(FrameBuffer, X + Sx, Y + Sy, Color);
+      }
     }
   }
 }
