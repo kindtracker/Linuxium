@@ -38,6 +38,18 @@ SECTIONS
     . += 0x4000;
     _StackTop = .;
 
+    . += 0x1000;
+    _UndStackTop = .;
+
+    . += 0x1000;
+    _AbtStackTop = .;
+
+    . += 0x1000;
+    _IrqStackTop = .;
+
+    . += 0x1000;
+    _FiqStackTop = .;
+
     . = ALIGN(16);
     _HeapStart = .;
     _HeapEnd = ORIGIN(RAM) + LENGTH(RAM);
