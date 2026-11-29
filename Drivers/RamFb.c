@@ -1,3 +1,50 @@
+#include <Drivers/Cfg.h>
+#include <Drivers/Helper.h>
 #include <Drivers/RamFb.h>
 
-size_t InitializeRamFb(void) { return 0; }
+#include <stdint.h>
+#include <string.h>
+
+static FwCfgFile RamFbFile;
+static RamFbCfg RamFbConfig;
+
+void InitializeRamFb(uint32_t FrameBuffer, uint32_t Width, uint32_t Height) {
+  uint32_t NumEntries = 0;
+
+  QemuDmaTransfer((QemuCfgFileDirectory << 16) | QemuCfgDmaCtlSelect |
+                      QemuCfgDmaCtlRead,
+                  sizeof(uint32_t), (uint64_t)(uintptr_t)&NumEntries);
+
+  NumEntries = ToBigEndian32(NumEntries);
+
+  memset(&RamFbFile, 0, sizeof(RamFbFile));
+
+  int Found = 0;
+
+  for (uint32_t Idx = 0; Idx < NumEntries; Idx++) {
+    QemuDmaTransfer(QemuCfgDmaCtlRead, sizeof(FwCfgFile),
+                    (uint64_t)(uintptr_t)&RamFbFile);
+
+    if (strcmp((const char *)RamFbFile.Name, "etc/ramfb") == 0) {
+      Found = 1;
+      break;
+    }
+  }
+
+  if (!Found) {
+    return;
+  }
+
+  const uint32_t PixelFormat = ('R') | ('G' << 8) | ('2' << 16) | ('4' << 24);
+
+  RamFbConfig.Address = ToBigEndian64((uint64_t)(uintptr_t)FrameBuffer);
+  RamFbConfig.FourCC = ToBigEndian32(PixelFormat);
+  RamFbConfig.Flags = ToBigEndian32(0);
+  RamFbConfig.Width = ToBigEndian32(Width);
+  RamFbConfig.Height = ToBigEndian32(Height);
+  RamFbConfig.Stride = ToBigEndian32(0);
+
+  QemuDmaTransfer(((uint32_t)RamFbFile.Select << 16) | QemuCfgDmaCtlSelect |
+                      QemuCfgDmaCtlWrite,
+                  sizeof(RamFbConfig), (uint64_t)(uintptr_t)&RamFbConfig);
+}

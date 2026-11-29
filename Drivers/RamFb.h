@@ -10,4 +10,4 @@ struct __attribute__((packed)) RamFbCfg {
   uint32_t Stride;
 };
 
-size_t InitializeRamFb(void);
+void InitializeRamFb(uint32_t FrameBuffer, uint32_t Width, uint32_t Height);
