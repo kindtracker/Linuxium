@@ -7,12 +7,14 @@
 .extern _IrqStackTop
 .extern _AbtStackTop
 .extern _UndStackTop
-.extern _StackTop
+.extern _SvcStackTop
+.extern _SystemStackTop
 
 .section .text.boot
 .align 2
 
 InitializeExceptionStacks:
+  mov r4, lr
   cpsid if
 
   mov r0, #0xD1
@@ -33,9 +35,13 @@ InitializeExceptionStacks:
 
   mov r0, #0xD3
   msr cpsr_c, r0
-  ldr sp, =_StackTop
+  ldr sp, =_SvcStackTop
 
-  bx lr
+  mov r0, #0xDF
+  msr cpsr_c, r0
+  ldr sp, =_SystemStackTop
+
+  bx r4
 
 _Start:
   cpsid if

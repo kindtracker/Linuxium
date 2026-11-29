@@ -3,7 +3,7 @@
 
 void ExceptionUndefined(void);
 void ExceptionPrefetchAbort(void);
-void ExceptionDataAbort(void);
+void ExceptionDataAbort(uint32_t *ExceptionFrame);
 void ExceptionReserved(void);
 void ExceptionIrq(void);
 void ExceptionFiq(void);

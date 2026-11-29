@@ -36,7 +36,10 @@ SECTIONS
 
     . = ALIGN(16);
     . += 0x4000;
-    _StackTop = .;
+    _SystemStackTop = .;
+
+    . += 0x1000;
+    _SvcStackTop = .;
 
     . += 0x1000;
     _UndStackTop = .;

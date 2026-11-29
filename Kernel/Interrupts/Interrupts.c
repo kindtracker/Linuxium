@@ -1,5 +1,6 @@
 #include <Kernel/Interrupts/Interrupts.h>
 
+#include <inttypes.h>
 #include <stdint.h>
 #include <stdio.h>
 
@@ -53,39 +54,59 @@ static uint32_t ReadIFSR(void) {
   return Value;
 }
 
-static void PrintRegisters(const char *Name) {
-  printf("Kerenel panic - %s\n", Name);
-  printf("CPSR: %08x\n", ReadCPSR());
-  printf("SPSR: %08x\n", ReadSPSR());
-  printf("SP:   %08x\n", ReadSP());
-  printf("LR:   %08x\n", ReadLR());
+static void PrintException(const char *Name) {
+  puts("\nKernel panic!");
+
+  printf("CPSR: %08" PRIx32 "\n", ReadCPSR());
+  printf("SPSR: %08" PRIx32 "\n", ReadSPSR());
+  printf("SP:   %08" PRIx32 "\n", ReadSP());
+  printf("LR:   %08" PRIx32 "\n", ReadLR());
+
+  printf("\nException: %s\n", Name);
 }
 
-void ExceptionUndefined(void) { PrintRegisters("Undefined instruction"); }
+void ExceptionUndefined(void) { PrintException("Undefined instruction"); }
 
 void ExceptionPrefetchAbort(void) {
-  PrintRegisters("Prefetch Abort");
-  printf("IFAR: %08x\n", ReadIFAR());
-  printf("IFSR: %08x\n", ReadIFSR());
+  puts("\nKernel panic!");
+
+  printf("CPSR: %08" PRIx32 "\n", ReadCPSR());
+  printf("SPSR: %08" PRIx32 "\n", ReadSPSR());
+  printf("SP:   %08" PRIx32 "\n", ReadSP());
+  printf("LR:   %08" PRIx32 "\n", ReadLR());
+
+  printf("IFAR: %08" PRIx32 "\n", ReadIFAR());
+  printf("IFSR: %08" PRIx32 "\n", ReadIFSR());
+
+  puts("\nException: Prefetch Abort");
 }
 
-void ExceptionDataAbort(void) {
-  PrintRegisters("Data abort");
-  printf("DFAR: %08x\n", ReadDFAR());
-  printf("DFSR: %08x\n", ReadDFSR());
+void ExceptionDataAbort(uint32_t *ExceptionFrame) {
+  puts("\nKernel panic!");
+
+  printf("CPSR: %08" PRIx32 "\n", ReadCPSR());
+  printf("SPSR: %08" PRIx32 "\n", ReadSPSR());
+  printf("SP:   %08" PRIx32 "\n", ReadSP());
+  printf("LR:   %08" PRIx32 "\n", ReadLR());
+
+  printf("Fault PC:   %08" PRIx32 "\n", ExceptionFrame[0]);
+  printf("Fault CPSR: %08" PRIx32 "\n", ExceptionFrame[1]);
+  printf("DFAR:       %08" PRIx32 "\n", ReadDFAR());
+  printf("DFSR:       %08" PRIx32 "\n", ReadDFSR());
+
+  puts("\nException: Data Abort");
 }
 
-void ExceptionReserved(void) { PrintRegisters("Reserved exception"); }
+void ExceptionReserved(void) { PrintException("Reserved exception"); }
 
-void ExceptionIrq(void) { PrintRegisters("Irq"); }
+void ExceptionIrq(void) { PrintException("IRQ"); }
 
-void ExceptionFiq(void) { PrintRegisters("Fiq"); }
+void ExceptionFiq(void) { PrintException("FIQ"); }
 
 uint32_t ExceptionSvc(uint32_t *Instruction) {
   uint32_t Value = *Instruction;
   uint32_t Number = Value & 0x00FFFFFF;
 
-  PrintRegisters("Svc");
   printf("Instruction: %08x\n", Value);
   printf("Svc number:  %08x\n", Number);
 

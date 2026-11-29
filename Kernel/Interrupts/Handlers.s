@@ -30,8 +30,14 @@ PrefetchAbortHandler:
   b 2b
 
 DataAbortHandler:
-  cpsid if
+  sub lr, lr, #8
+  srsdb sp!, #0x13
+  cps #0x13
+  push {r0-r3, r12, lr}
   bl ExceptionDataAbort
+  pop {r0-r3, r12, lr}
+  rfeia sp!
+
 3:
   b 3b
 
@@ -54,13 +60,12 @@ FiqHandler:
   b 6b
 
 SvcHandler:
-  push {r1-r4, r12, lr}
+  push {r0-r3, r12, lr}
 
   mov r0, lr
   sub r0, r0, #4
 
   bl ExceptionSvc
 
-  pop {r1-r4, r12, lr}
+  pop {r0-r3, r12, lr}
   movs pc, lr
-
