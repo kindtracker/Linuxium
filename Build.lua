@@ -11,6 +11,7 @@ local CFiles = {
 	"Kernel/Main.c",
 	"Kernel/Libc/stdio.c",
 	"Libc/stdio.c",
+	"Libc/string.c",
 	"Drivers/Uart.c",
 	"Drivers/RamFb.c",
 	"Drivers/Cfg.c",
