@@ -27,4 +27,8 @@ void LinuxiumStart(void) {
 
     UartData = (uint32_t)*Message++;
   }
+
+  for (;;) {
+    __asm__ volatile("");
+  }
 }
