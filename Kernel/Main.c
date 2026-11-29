@@ -1,0 +1,30 @@
+#include <stdint.h>
+
+#define Uart0Base 0x09000000
+
+#define UartReg(Offset) (*(volatile uint32_t *)(Uart0Base + (Offset)))
+
+#define UartData UartReg(0x00)
+#define UartFlags UartReg(0x18)
+#define UartIBRD UartReg(0x24)
+#define UartFBRD UartReg(0x28)
+#define UartLCR_H UartReg(0x2C)
+#define UartCR UartReg(0x30)
+
+void LinuxiumStart(void) {
+  UartCR = 0;
+
+  UartIBRD = 13;
+  UartFBRD = 1;
+  UartLCR_H = 0x70;
+  UartCR = 0x101;
+
+  const char *Message = "Meow\n";
+
+  while (*Message) {
+    while (UartFlags & (1 << 5))
+      ;
+
+    UartData = (uint32_t)*Message++;
+  }
+}
