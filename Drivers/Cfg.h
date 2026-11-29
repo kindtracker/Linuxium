@@ -27,4 +27,4 @@ typedef struct __attribute__((packed)) {
   uint8_t Name[56];
 } FwCfgFile;
 
-void QemuDmaTransfer(uint32_t Control, uint32_t Length, uint64_t Address);
+bool QemuDmaTransfer(uint32_t Control, uint32_t Length, uint64_t Address);

@@ -1,3 +1,4 @@
+#include <stdbool.h>
 #include <stdint.h>
 
 #include <Drivers/Cfg.h>
@@ -5,13 +6,27 @@
 
 static volatile FwCfgDmaDescriptor FwCfg __attribute__((aligned(16)));
 
-void QemuDmaTransfer(uint32_t Control, uint32_t Length, uint64_t Address) {
+bool QemuDmaTransfer(uint32_t Control, uint32_t Length, uint64_t Address) {
   FwCfg.Control = ToBigEndian32(Control);
   FwCfg.Length = ToBigEndian32(Length);
   FwCfg.Address = ToBigEndian64(Address);
 
+  __asm__ volatile("dmb" ::: "memory");
+
   MmioWrite64(QemuCfgDmaAddr, ToBigEndian64((uint64_t)(uintptr_t)&FwCfg));
 
-  while (ToBigEndian32(FwCfg.Control) != 0) {
+  for (uint32_t Timeout = 0; Timeout < 10000000; Timeout++) {
+    uint32_t Status = ToBigEndian32(FwCfg.Control);
+
+    if (Status == 0) {
+      __asm__ volatile("dmb" ::: "memory");
+      return true;
+    }
+
+    if (Status & QemuCfgDmaCtlError) {
+      return false;
+    }
   }
+
+  return false;
 }
