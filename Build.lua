@@ -4,7 +4,7 @@ local Assembler = Prefix .. "as"
 local Linker = Prefix .. "ld"
 
 local CFiles = {
-	"Kernel/Start.c",
+	"Kernel/Main.c",
 }
 
 local AssemblyFiles = {
@@ -16,7 +16,8 @@ local function Fail(Message)
 	os.exit(1)
 end
 
-local function Run(Command)
+local function Run(Command, ...)
+	Command = string.format(Command, ...)
 	local Success = os.execute(Command)
 
 	if Success ~= true and Success ~= 0 then
@@ -24,7 +25,32 @@ local function Run(Command)
 	end
 end
 
-Run("arm-none-eabi-as -march=armv7-a Kernel/Start.s -o Build/Start.s.o")
-Run("arm-none-eabi-gcc -ffreestanding -Wall -Wextra -Werror -c Kernel/Main.c -o Build/Main.c.o")
-Run("arm-none-eabi-ld -T Linker.ld Build/Start.s.o Build/Main.c.o -o Linuxium.elf")
+local ObjectFiles = {}
+
+Run("rm -rf Build")
+Run("mkdir -p Build")
+
+for _, CFile in ipairs(CFiles) do
+	local ObjectFile = "Build/" .. CFile .. ".o"
+	local Folder = CFile:match("(.+)/[^/]+$")
+
+	Run("mkdir -p Build/%s", Folder)
+	Run("arm-none-eabi-gcc -ffreestanding -Wall -Wextra -Werror -c %s -o %s", CFile, ObjectFile)
+
+	table.insert(ObjectFiles, ObjectFile)
+end
+
+for _, AssemblyFile in ipairs(AssemblyFiles) do
+	local ObjectFile = "Build/" .. AssemblyFile .. ".o"
+	local Folder = AssemblyFile:match("(.+)/[^/]+$")
+
+	Run("mkdir -p Build/%s", Folder)
+	Run("arm-none-eabi-as -march=armv7-a %s -o %s", AssemblyFile, ObjectFile)
+
+	table.insert(ObjectFiles, ObjectFile)
+end
+
+ObjectFiles = table.concat(ObjectFiles, " ")
+
+Run("arm-none-eabi-ld -T Linker.ld %s -o Linuxium.elf", ObjectFiles)
 Run("qemu-system-arm -M virt -nographic -kernel Linuxium.elf")

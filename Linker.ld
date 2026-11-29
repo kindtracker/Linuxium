@@ -22,10 +22,10 @@ SECTIONS
 
   .bss :
   {
-    __bss_start = .;
+    _BssStart = .;
     *(.bss*)
     *(COMMON)
-    __bss_end = .;
+    _BssEnd = .;
   }
 
   . = ALIGN(16);
