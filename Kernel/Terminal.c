@@ -28,6 +28,10 @@ void InitializeTerminal(FrameBufferType *FrameBuffer, TerminalType *Terminal) {
 }
 
 void TerminalRender(FrameBufferType *FrameBuffer, TerminalType *Terminal) {
+  if (!FrameBuffer || !FrameBuffer->FrameBuffer) {
+    return;
+  }
+
   for (uint32_t Y = 0; Y < Terminal->Height; Y++) {
     for (uint32_t X = 0; X < Terminal->Width; X++) {
       int Character = (uint8_t)TerminalScreen[Y][X];

@@ -2,6 +2,7 @@
 #include <Drivers/Uart.h>
 #include <Kernel/Terminal.h>
 
+#include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
 
@@ -10,15 +11,19 @@ FrameBufferType FrameBuffer;
 TerminalType Terminal;
 
 void LinuxiumStart(void) {
-  InitializeUart();
-  InitializeRamFb((uint32_t)(uintptr_t)FrameBufferAddress, 800, 600);
-
-  FrameBuffer.FrameBuffer = FrameBufferAddress;
+  FrameBuffer.FrameBuffer = NULL;
   FrameBuffer.Width = 800;
   FrameBuffer.Height = 600;
   FrameBuffer.Bps = 3;
 
   InitializeTerminal(&FrameBuffer, &Terminal);
+
+  puts("Initializing Uart\n");
+  InitializeUart();
+  puts("Initializing RamFb\n");
+  InitializeRamFb((uint32_t)(uintptr_t)FrameBufferAddress, 800, 600);
+
+  FrameBuffer.FrameBuffer = FrameBufferAddress;
 
   for (int Idx = 0; Idx < 256; Idx++) {
     puts("Meow\n");

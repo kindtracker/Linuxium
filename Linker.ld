@@ -1,34 +1,50 @@
 ENTRY(_Start)
 
+MEMORY
+{
+    RAM (rwx) : ORIGIN = 0x40000000, LENGTH = 128M
+}
+
 SECTIONS
 {
-  . = 0x40010000;
+    . = 0x40010000;
 
-  .text :
-  {
-    KEEP(*(.text.boot))
-    *(.text*)
-  }
+    .text :
+    {
+        KEEP(*(.text.boot))
+        *(.text*)
+    } > RAM
 
-  .rodata :
-  {
-    *(.rodata*)
-  }
+    .rodata :
+    {
+        *(.rodata*)
+    } > RAM
 
-  .data :
-  {
-    *(.data*)
-  }
+    .data :
+    {
+        *(.data*)
+    } > RAM
 
-  .bss :
-  {
-    _BssStart = .;
-    *(.bss*)
-    *(COMMON)
-    _BssEnd = .;
-  }
+    .bss :
+    {
+        . = ALIGN(16);
+        _BssStart = .;
+        *(.bss*)
+        *(COMMON)
+        _BssEnd = .;
+    } > RAM
 
-  . = ALIGN(16);
-  . += 0x4000;
-  _StackTop = .;
+    . = ALIGN(16);
+    . += 0x4000;
+    _StackTop = .;
+
+    . = ALIGN(16);
+    _HeapStart = .;
+    _HeapEnd = ORIGIN(RAM) + LENGTH(RAM);
+
+    /DISCARD/ :
+    {
+        *(.comment*)
+        *(.note*)
+    }
 }

@@ -12,6 +12,7 @@ local CFiles = {
 	"Kernel/FrameBuffer.c",
 	"Kernel/Terminal.c",
 	"Kernel/Font.c",
+	"Kernel/pMemory.c",
 	"Kernel/Libc/stdio.c",
 	"Libc/stdio.c",
 	"Libc/string.c",
