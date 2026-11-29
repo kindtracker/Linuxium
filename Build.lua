@@ -1,5 +1,5 @@
 local Prefix = "arm-none-eabi-"
-local CFlags = "-ffreestanding -Wall -Wextra -Werror"
+local CFlags = "-ffreestanding -fno-builtin -nostdlib -nostdinc -Wall -Wextra -Werror -I. -IDrivers -ILibc -ILinuxium"
 local LDFlags = "-march=armv7-a"
 
 local CCompiler = Prefix .. "cc"
@@ -8,6 +8,8 @@ local Linker = Prefix .. "ld"
 
 local CFiles = {
 	"Kernel/Main.c",
+	"Drivers/Uart.c",
+	"Libc/stdio.c",
 }
 
 local AssemblyFiles = {
