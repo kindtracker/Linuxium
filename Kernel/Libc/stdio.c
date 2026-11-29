@@ -2,8 +2,8 @@
 
 #include <Drivers/Uart.h>
 #include <Include/Linuxium.h>
-#include <Kernel/FrameBuffer.h>
-#include <Kernel/Terminal.h>
+#include <Kernel/Graphics/FrameBuffer.h>
+#include <Kernel/Terminal/Terminal.h>
 
 extern FrameBufferType FrameBuffer;
 extern TerminalType Terminal;

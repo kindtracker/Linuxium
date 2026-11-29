@@ -1,6 +1,6 @@
-#include <Kernel/Font.h>
-#include <Kernel/FrameBuffer.h>
-#include <Kernel/Terminal.h>
+#include <Kernel/Graphics/Font.h>
+#include <Kernel/Graphics/FrameBuffer.h>
+#include <Kernel/Terminal/Terminal.h>
 
 #include <stdbool.h>
 #include <stdint.h>

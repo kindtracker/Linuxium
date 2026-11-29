@@ -1,4 +1,4 @@
-#include <Kernel/FrameBuffer.h>
+#include <Kernel/Graphics/FrameBuffer.h>
 
 void PutPixel(FrameBufferType *FrameBuffer, uint32_t X, uint32_t Y,
               uint32_t Color) {

@@ -1,4 +1,4 @@
-#include <Kernel/Font.h>
+#include <Kernel/Graphics/Font.h>
 
 // https://github.com/dhepper/font8x8/blob/master/font8x8_basic.h
 const char Font[128][8] = {

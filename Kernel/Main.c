@@ -1,6 +1,6 @@
 #include <Drivers/RamFb.h>
 #include <Drivers/Uart.h>
-#include <Kernel/Terminal.h>
+#include <Kernel/Terminal/Terminal.h>
 
 #include <stddef.h>
 #include <stdint.h>

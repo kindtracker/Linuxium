@@ -1,5 +1,5 @@
 #pragma once
-#include <Kernel/FrameBuffer.h>
+#include <Kernel/Graphics/FrameBuffer.h>
 
 typedef struct {
   char *Screen;

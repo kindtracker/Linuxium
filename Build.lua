@@ -9,10 +9,10 @@ local Linker = Prefix .. "ld"
 
 local CFiles = {
 	"Kernel/Main.c",
-	"Kernel/FrameBuffer.c",
-	"Kernel/Terminal.c",
-	"Kernel/Font.c",
-	"Kernel/pMemory.c",
+	"Kernel/Graphics/FrameBuffer.c",
+	"Kernel/Graphics/Font.c",
+	"Kernel/Terminal/Terminal.c",
+	"Kernel/MemoryManagent/pMemory.c",
 	"Kernel/Libc/stdio.c",
 	"Libc/stdio.c",
 	"Libc/string.c",
@@ -22,7 +22,7 @@ local CFiles = {
 }
 
 local AssemblyFiles = {
-	"Kernel/Start.s",
+	"Kernel/Boot/Start.s",
 }
 
 local function Fail(Message)
