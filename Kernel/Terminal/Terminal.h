@@ -16,5 +16,3 @@ void InitializeTerminal(FrameBufferType *FrameBuffer, TerminalType *Terminal);
 void TerminalRender(FrameBufferType *FrameBuffer, TerminalType *Terminal);
 void TerminalPutChar(FrameBufferType *FrameBuffer, TerminalType *Terminal,
                      int Character);
-void RenderCharacter(FrameBufferType *FrameBuffer, TerminalType *Terminal,
-                     int Character, int X, int Y, uint32_t Color);

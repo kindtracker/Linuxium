@@ -11,11 +11,6 @@ static uint8_t FrameBufferAddress[800 * 600 * 3] __attribute__((aligned(16)));
 FrameBufferType FrameBuffer;
 TerminalType Terminal;
 
-void TestSvc(void) {
-  __asm__ volatile("svc #0\n"
-                   "nop\n");
-}
-
 void LinuxiumStart(void) {
   FrameBuffer.FrameBuffer = NULL;
   FrameBuffer.Width = 800;
@@ -32,9 +27,6 @@ void LinuxiumStart(void) {
   InitializeRamFb((uint32_t)(uintptr_t)FrameBufferAddress, 800, 600);
 
   FrameBuffer.FrameBuffer = FrameBufferAddress;
-
-  TestSvc();
-  puts("After SVC\n");
 
   for (int Idx = 0; Idx < 256; Idx++) {
     puts("Meow\n");
