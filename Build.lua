@@ -1,5 +1,6 @@
 local Prefix = "arm-none-eabi-"
-local CFlags = "-ffreestanding -fno-builtin -nostdlib -nostdinc -Wall -Wextra -Werror -I. -IDrivers -ILibc -ILinuxium"
+local CFlags =
+	"-O0 -ffreestanding -fno-builtin -nostdlib -nostdinc -Wall -Wextra -Werror -I. -IDrivers -ILibc -ILinuxium"
 local LDFlags = "-march=armv7-a"
 
 local CCompiler = Prefix .. "cc"
@@ -8,8 +9,11 @@ local Linker = Prefix .. "ld"
 
 local CFiles = {
 	"Kernel/Main.c",
-	"Drivers/Uart.c",
+	"Kernel/Libc/stdio.c",
 	"Libc/stdio.c",
+	"Drivers/Uart.c",
+	"Drivers/RamFb.c",
+	"Drivers/Cfg.c",
 }
 
 local AssemblyFiles = {
@@ -58,4 +62,4 @@ end
 ObjectFiles = table.concat(ObjectFiles, " ")
 
 Run("arm-none-eabi-ld -T Linker.ld %s -o Linuxium.elf", ObjectFiles)
-Run("qemu-system-arm -M virt -nographic -kernel Linuxium.elf")
+Run("qemu-system-arm -M virt -device ramfb -kernel Linuxium.elf")

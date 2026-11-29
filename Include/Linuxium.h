@@ -6,11 +6,6 @@
 /*
   TODO:
 
-  Bootloader support: Not implemented
-  Kernel initialization: Not implemented
-  Kernel panic handler: Not implemented
-  Logging system: Not implemented
-
   Physical memory allocator: Not implemented
   Virtual memory manager: Not implemented
   Heap allocator: Not implemented
@@ -18,13 +13,10 @@
   Memory protection: Not implemented
   Page fault handler: Not implemented
 
-  GDT: Not implemented
-  IDT: Not implemented
   Interrupt handling: Not implemented
   Exception handling: Not implemented
   Timer management: Not implemented
   CPU initialization: Not implemented
-  SMP support: Not implemented
 
   Process management: Not implemented
   Thread management: Not implemented
@@ -64,9 +56,7 @@
 
   Kernel security: Not implemented
   User permissions: Not implemented
-  Access control: Not implemented
 
-  Power management: Not implemented
-  Shutdown support: Not implemented
-  Reboot support: Not implemented
+  Kernel panic handler: Not implemented
+  Logging system: Not implemented
 */
