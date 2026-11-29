@@ -9,6 +9,9 @@ local Linker = Prefix .. "ld"
 
 local CFiles = {
 	"Kernel/Main.c",
+	"Kernel/FrameBuffer.c",
+	"Kernel/Terminal.c",
+	"Kernel/Font.c",
 	"Kernel/Libc/stdio.c",
 	"Libc/stdio.c",
 	"Libc/string.c",
@@ -62,5 +65,5 @@ end
 
 ObjectFiles = table.concat(ObjectFiles, " ")
 
-Run("arm-none-eabi-ld -T Linker.ld %s -o Linuxium.elf", ObjectFiles)
+Run("arm-none-eabi-gcc -nostdlib -march=armv7-a -T Linker.ld %s -lgcc -o Linuxium.elf", ObjectFiles)
 Run("qemu-system-arm -M virt -device ramfb -kernel Linuxium.elf")
