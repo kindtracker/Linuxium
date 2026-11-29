@@ -1,4 +1,7 @@
 local Prefix = "arm-none-eabi-"
+local CFlags = "-ffreestanding -Wall -Wextra -Werror"
+local LDFlags = "-march=armv7-a"
+
 local CCompiler = Prefix .. "cc"
 local Assembler = Prefix .. "as"
 local Linker = Prefix .. "ld"
@@ -35,7 +38,7 @@ for _, CFile in ipairs(CFiles) do
 	local Folder = CFile:match("(.+)/[^/]+$")
 
 	Run("mkdir -p Build/%s", Folder)
-	Run("arm-none-eabi-gcc -ffreestanding -Wall -Wextra -Werror -c %s -o %s", CFile, ObjectFile)
+	Run("arm-none-eabi-gcc %s -c %s -o %s", CFlags, CFile, ObjectFile)
 
 	table.insert(ObjectFiles, ObjectFile)
 end
@@ -45,7 +48,7 @@ for _, AssemblyFile in ipairs(AssemblyFiles) do
 	local Folder = AssemblyFile:match("(.+)/[^/]+$")
 
 	Run("mkdir -p Build/%s", Folder)
-	Run("arm-none-eabi-as -march=armv7-a %s -o %s", AssemblyFile, ObjectFile)
+	Run("arm-none-eabi-as %s %s -o %s", LDFlags, AssemblyFile, ObjectFile)
 
 	table.insert(ObjectFiles, ObjectFile)
 end
