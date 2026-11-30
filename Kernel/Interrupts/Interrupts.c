@@ -124,14 +124,10 @@ uint32_t ExceptionSvc(uint32_t *Instruction) {
 void InitializeInterrupts(void) {
   uintptr_t Address = (uintptr_t)ExceptionVectors;
 
-  printf("Exception vector address: %08x\n", (uint32_t)Address);
-
   __asm__ volatile("mcr p15, 0, %0, c12, c0, 0\n"
                    "dsb sy\n"
                    "isb sy\n"
                    :
                    : "r"(Address)
                    : "memory");
-
-  puts("Exception vectors initialized\n");
 }

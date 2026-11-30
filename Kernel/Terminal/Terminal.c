@@ -14,6 +14,10 @@ static char TerminalScreen[60][80] = {0};
 static void TerminalRenderCharacter(FrameBufferType *FrameBuffer,
                                     TerminalType *Terminal, uint32_t X,
                                     uint32_t Y) {
+  if (!FrameBuffer || !FrameBuffer->FrameBuffer) {
+    return;
+  }
+
   int Character = (uint8_t)TerminalScreen[Y][X];
 
   uint32_t PixelX = X * Terminal->FontWidth;
@@ -51,10 +55,6 @@ void InitializeTerminal(FrameBufferType *FrameBuffer, TerminalType *Terminal) {
 }
 
 void TerminalRender(FrameBufferType *FrameBuffer, TerminalType *Terminal) {
-  if (!FrameBuffer || !FrameBuffer->FrameBuffer) {
-    return;
-  }
-
   for (uint32_t Y = 0; Y < Terminal->Height; Y++) {
     for (uint32_t X = 0; X < Terminal->Width; X++) {
       TerminalRenderCharacter(FrameBuffer, Terminal, X, Y);
@@ -77,10 +77,6 @@ static void TerminalScroll(FrameBufferType *FrameBuffer,
 
 void TerminalPutChar(FrameBufferType *FrameBuffer, TerminalType *Terminal,
                      int Character) {
-  if (!FrameBuffer || !FrameBuffer->FrameBuffer) {
-    return;
-  }
-
   if (Character == '\n') {
     Terminal->CursorX = 0;
     Terminal->CursorY++;

@@ -9,6 +9,10 @@ void InitializeUart(void) {
 }
 
 void UartPutc(int Character) {
+  if (Character == '\n') {
+    UartPutc('\r');
+  }
+
   UartData = Character;
   while (UartFlags & (1 << 5))
     ;
