@@ -1,0 +1,1 @@
+int InitializeTimer(void);

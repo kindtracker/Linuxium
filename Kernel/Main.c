@@ -12,13 +12,6 @@ FrameBufferType FrameBuffer;
 TerminalType Terminal;
 
 void LinuxiumStart(void) {
-  FrameBuffer.FrameBuffer = NULL;
-  FrameBuffer.Width = 800;
-  FrameBuffer.Height = 600;
-  FrameBuffer.Bps = 3;
-
-  InitializeTerminal(&FrameBuffer, &Terminal);
-
   puts("Initializing interrupts\n");
   InitializeInterrupts();
   puts("Initializing Uart\n");
@@ -27,10 +20,13 @@ void LinuxiumStart(void) {
   InitializeRamFb((uint32_t)(uintptr_t)FrameBufferAddress, 800, 600);
 
   FrameBuffer.FrameBuffer = FrameBufferAddress;
+  FrameBuffer.Width = 800;
+  FrameBuffer.Height = 600;
+  FrameBuffer.Bps = 3;
 
-  for (int Idx = 0; Idx < 256; Idx++) {
-    puts("Meow\n");
-  }
+  InitializeTerminal(&FrameBuffer, &Terminal);
+
+  puts("Meow");
 
   for (;;) {
   }
