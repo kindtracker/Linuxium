@@ -20,6 +20,7 @@ local CFiles = {
 	"Drivers/Uart.c",
 	"Drivers/RamFb.c",
 	"Drivers/Cfg.c",
+	"Drivers/Gic.c",
 }
 
 local AssemblyFiles = {
