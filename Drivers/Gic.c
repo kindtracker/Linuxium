@@ -1,6 +1,7 @@
-#include "Gic.h"
+#include <Drivers/Gic.h>
 #include <Drivers/Helper.h>
 
+#include <stddef.h>
 #include <stdint.h>
 
 #define GicDistBase 0x08000000
@@ -40,6 +41,21 @@
 #define GicBasePpi 16
 #define GicBaseSpi 32
 
+#define GicMaxCpuCount 8
+#define GicMaxInterruptCount 1020
+#define GicMaxPerCpuInterrupt 32
+
+typedef struct GicInterruptHandler {
+  GicIrqHandler IrqHandler;
+  void *Argument;
+} GicInterruptHandler;
+
+static GicInterruptHandler InterruptHandlerTablePerCpu[GicMaxPerCpuInterrupt]
+                                                      [GicMaxCpuCount];
+
+static GicInterruptHandler
+    InterruptHandlerTableShared[GicMaxInterruptCount - GicMaxPerCpuInterrupt];
+
 static inline uint32_t GicDistRead(uint32_t Register) {
   volatile uint32_t *Pointer =
       (volatile uint32_t *)(uintptr_t)(GicDistBase + Register);
@@ -69,24 +85,47 @@ static inline void GicCpuWrite(uint32_t Register, uint32_t Value) {
 }
 
 static inline unsigned int GicMaxCpu(void) {
-  return ((GicDistRead(GicDistTyper) >> 5) & 0x7) + 1;
-}
+  unsigned int Count = ((GicDistRead(GicDistTyper) >> 5) & 0x7) + 1;
 
-static inline unsigned int GicMaxInterrupt(void) {
-  unsigned int Lines = (GicDistRead(GicDistTyper) & 0x1f) + 1;
-  unsigned int Count = Lines * 32;
-
-  if (Count > 1020) {
-    Count = 1020;
+  if (Count > GicMaxCpuCount) {
+    Count = GicMaxCpuCount;
   }
 
   return Count;
 }
 
-static int GicConfigureInterrupt(unsigned int Vector,
+static inline unsigned int GicMaxInterrupt(void) {
+  unsigned int Lines = (GicDistRead(GicDistTyper) & 0x1f) + 1;
+
+  unsigned int Count = Lines * 32;
+
+  if (Count > GicMaxInterruptCount) {
+    Count = GicMaxInterruptCount;
+  }
+
+  return Count;
+}
+
+GicInterruptHandler *GicGetInterruptHandler(uint32_t Cpu, uint32_t Number) {
+  if (Number >= GicMaxInterrupt()) {
+    return NULL;
+  }
+
+  if (Number < GicMaxPerCpuInterrupt) {
+    if (Cpu >= GicMaxCpu()) {
+      return NULL;
+    }
+
+    return &InterruptHandlerTablePerCpu[Number][Cpu];
+  }
+
+  return &InterruptHandlerTableShared[Number - GicMaxPerCpuInterrupt];
+}
+
+static int GicConfigureInterrupt(unsigned int Number,
                                  enum InterruptTriggerMode TriggerMode,
                                  enum InterruptPolarity Polarity) {
-  if (Vector < GicBaseSpi || Vector >= GicMaxInterrupt()) {
+  if (Number < GicBaseSpi || Number >= GicMaxInterrupt()) {
     return LinuxiumFail;
   }
 
@@ -94,8 +133,13 @@ static int GicConfigureInterrupt(unsigned int Vector,
     return LinuxiumFail;
   }
 
-  unsigned int RegisterIndex = Vector / 16;
-  unsigned int BitShift = ((Vector % 16) * 2) + 1;
+  if (TriggerMode != InterruptTriggerEdge &&
+      TriggerMode != InterruptTriggerLevel) {
+    return LinuxiumFail;
+  }
+
+  unsigned int RegisterIndex = Number / 16;
+  unsigned int BitShift = ((Number % 16) * 2) + 1;
 
   uint32_t Value = GicDistRead(GicDistIcfgr(RegisterIndex));
 
@@ -111,7 +155,7 @@ static int GicConfigureInterrupt(unsigned int Vector,
 }
 
 int InitializeGic(void) {
-  uint32_t Iidr = GicDistRead(GicDistIidr);
+  uint32_t Iidr = GicCpuRead(GicCpuIidr);
   unsigned int Version = (Iidr >> 16) & 0xf;
 
   if (Version != 2) {
@@ -135,32 +179,50 @@ int InitializeGic(void) {
     GicConfigureInterrupt(Index, InterruptTriggerEdge, InterruptPolarityHigh);
   }
 
-  for (unsigned int Index = 0; Index < (MaxInterrupt + 3) / 4; Index++) {
+  for (unsigned int Index = 8; Index < (MaxInterrupt + 3) / 4; Index++) {
     GicDistWrite(GicDistIpriorityr(Index), 0xa0a0a0a0);
   }
 
-  GicDistWrite(GicDistCtlr, 2);
-
-  GicCpuWrite(GicCpuPmr, 0xff);
-  GicCpuWrite(GicCpuBpr, 0);
-  GicCpuWrite(GicCpuCtlr, 2);
+  GicDistWrite(GicDistCtlr, 1);
 
   return LinuxiumOk;
 }
 
 int InitializeGicCpu(void) {
+  GicDistWrite(GicDistIcenabler(0), 0xffffffff);
+  GicDistWrite(GicDistIcpendr(0), 0xffffffff);
+
+  for (unsigned int Index = 0; Index < 8; Index++) {
+    GicDistWrite(GicDistIpriorityr(Index), 0xa0a0a0a0);
+  }
+
+  GicCpuWrite(GicCpuPmr, 0xff);
+  GicCpuWrite(GicCpuBpr, 0);
   GicCpuWrite(GicCpuCtlr, 1);
-  GicCpuWrite(GicCpuPmr, 0xFF);
+
   return LinuxiumOk;
 }
 
-int GicRegisterHandler(unsigned int Vector, GicIrqHandler Handler,
+int GicRegisterHandler(uint32_t Cpu, uint32_t Number, GicIrqHandler IrqHandler,
                        void *Argument) {
+  if (IrqHandler == NULL) {
+    return LinuxiumFail;
+  }
+
+  GicInterruptHandler *Handler = GicGetInterruptHandler(Cpu, Number);
+
+  if (Handler == NULL) {
+    return LinuxiumFail;
+  }
+
+  Handler->IrqHandler = IrqHandler;
+  Handler->Argument = Argument;
+
   return LinuxiumOk;
 }
 
 int GicEnableInterrupt(uint32_t Number) {
-  if (Number >= GicMaxInterrupt()) {
+  if (Number < 16 || Number >= GicMaxInterrupt()) {
     return LinuxiumFail;
   }
 
@@ -173,7 +235,7 @@ int GicEnableInterrupt(uint32_t Number) {
 }
 
 int GicDisableInterrupt(uint32_t Number) {
-  if (Number >= GicMaxInterrupt()) {
+  if (Number < 16 || Number >= GicMaxInterrupt()) {
     return LinuxiumFail;
   }
 
@@ -185,6 +247,8 @@ int GicDisableInterrupt(uint32_t Number) {
   return LinuxiumOk;
 }
 
-int GicAcknowledgeInterrupt(void) { return LinuxiumOk; }
+uint32_t GicAcknowledgeInterrupt(void) { return GicCpuRead(GicCpuIar); }
 
-void GicEndInterrupt(unsigned int Vector) {}
+void GicEndInterrupt(uint32_t AcknowledgeValue) {
+  GicCpuWrite(GicCpuEoir, AcknowledgeValue);
+}
