@@ -148,4 +148,21 @@ int InitializeGic(void) {
   return LinuxiumOk;
 }
 
-void GicSetInteerrupt(uint32_t Number, GicIrqHandler *Handler) {}
+int InitializeGicCpu(void) {
+  GicCpuWrite(GicCpuCtlr, 1);
+  GicCpuWrite(GicCpuPmr, 0xFF);
+  return LinuxiumOk;
+}
+
+int GicRegisterHandler(unsigned int Vector, GicIrqHandler Handler,
+                       void *Argument) {
+  return LinuxiumOk;
+}
+
+void GicEnableInterrupt(unsigned int Vector) {}
+
+void GicDisableInterrupt(unsigned int Vector) {}
+
+unsigned int GicAcknowledgeInterrupt(void) { return LinuxiumOk; }
+
+void GicEndInterrupt(unsigned int Vector) {}

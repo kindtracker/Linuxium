@@ -38,5 +38,12 @@ enum InterruptPolarity {
 typedef VoidVoidHanlder GicIrqHandler;
 
 int InitializeGic(void);
+int InitializeGicDist(void);
+int InitializeGicCpu(void);
 
-void GicSetInteerrupt(uint32_t Number, GicIrqHandler *Handler);
+int GicRegisterHandler(unsigned int Vector, GicIrqHandler Handler,
+                       void *Argument);
+void GicEnableInterrupt(unsigned int Vector);
+void GicDisableInterrupt(unsigned int Vector);
+unsigned int GicAcknowledgeInterrupt(void);
+void GicEndInterrupt(unsigned int Vector);
