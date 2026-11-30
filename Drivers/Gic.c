@@ -159,10 +159,32 @@ int GicRegisterHandler(unsigned int Vector, GicIrqHandler Handler,
   return LinuxiumOk;
 }
 
-void GicEnableInterrupt(unsigned int Vector) {}
+int GicEnableInterrupt(uint32_t Number) {
+  if (Number >= GicMaxInterrupt()) {
+    return LinuxiumFail;
+  }
 
-void GicDisableInterrupt(unsigned int Vector) {}
+  uint32_t Register = GicDistIsenabler(Number / 32);
+  uint32_t Bit = 1U << (Number % 32);
 
-unsigned int GicAcknowledgeInterrupt(void) { return LinuxiumOk; }
+  GicDistWrite(Register, Bit);
+
+  return LinuxiumOk;
+}
+
+int GicDisableInterrupt(uint32_t Number) {
+  if (Number >= GicMaxInterrupt()) {
+    return LinuxiumFail;
+  }
+
+  uint32_t Register = GicDistIcenabler(Number / 32);
+  uint32_t Bit = 1U << (Number % 32);
+
+  GicDistWrite(Register, Bit);
+
+  return LinuxiumOk;
+}
+
+int GicAcknowledgeInterrupt(void) { return LinuxiumOk; }
 
 void GicEndInterrupt(unsigned int Vector) {}

@@ -43,7 +43,7 @@ int InitializeGicCpu(void);
 
 int GicRegisterHandler(unsigned int Vector, GicIrqHandler Handler,
                        void *Argument);
-void GicEnableInterrupt(unsigned int Vector);
-void GicDisableInterrupt(unsigned int Vector);
-unsigned int GicAcknowledgeInterrupt(void);
+int GicEnableInterrupt(uint32_t Number);
+int GicDisableInterrupt(uint32_t Number);
+int GicAcknowledgeInterrupt(void);
 void GicEndInterrupt(unsigned int Vector);
