@@ -1,10 +1,23 @@
+#include "VirtIo.h"
 #include <Drivers/VirtIo.h>
+#include <Include/Linuxium.h>
 
 #include <stdint.h>
 #include <stdio.h>
 
-VirtIoDevice *Devices[32] = {0};
-int DeviceCount = 0;
+static VirtIoDevice *Devices[32] = {0};
+static int DeviceCount = 0;
+
+static VirtIoDescriptor Descriptors[VirtIoQueueSize]
+    __attribute__((aligned(16)));
+
+static VirtIoAvailable Available __attribute__((aligned(2)));
+
+static VirtIoUsed Used __attribute__((aligned(4)));
+
+static VirtIoInputEvent Events[VirtIoQueueSize] __attribute__((aligned(4)));
+
+static uint16_t LastUsedIndex = 0;
 
 static const char *VirtIoDeviceToString(uint32_t DeviceId) {
   switch (DeviceId) {
@@ -95,6 +108,112 @@ static const char *VirtIoDeviceToString(uint32_t DeviceId) {
   }
 }
 
+static int VirtIoInitializeDevice(VirtIoDevice *Device) {
+  if (!Device || Device->MagicValue != VirtIoMagicValue) {
+    return LinuxiumFail;
+  }
+
+  Device->Status = 0;
+
+  Device->Status |= VirtIoStatusAcknowledge;
+  Device->Status |= VirtIoStatusDriver;
+
+  if (Device->Version != 1) {
+    Device->Status |= VirtIoStatusFailed;
+    return LinuxiumFail;
+  }
+
+  Device->DriverFeatures = 0;
+  Device->DriverFeatureSelect = 0;
+
+  Device->DriverFeatures = 0;
+  Device->DriverFeatureSelect = 1;
+
+  Device->Status |= VirtIoStatusFeaturesOk;
+
+  return LinuxiumOk;
+}
+
+static int VirtIoInitializeQueue(VirtIoDevice *Device) {
+  Device->QueueSelect = 0;
+
+  Device->QueueNumber = VirtIoQueueSize;
+
+  for (uint32_t Idx = 0; Idx < VirtIoQueueSize; Idx++) {
+    Descriptors[Idx].Address = (uintptr_t)&Events[Idx];
+
+    Descriptors[Idx].Length = sizeof(VirtIoInputEvent);
+    Descriptors[Idx].Flags = 2;
+    Descriptors[Idx].Next = 0;
+
+    Available.Ring[Idx] = Idx;
+  }
+
+  Available.Flags = 0;
+  Available.Index = VirtIoQueueSize;
+
+  Used.Flags = 0;
+  Used.Index = 0;
+
+  LastUsedIndex = 0;
+
+  Device->QueueDescriptorLow = (uint32_t)(uintptr_t)Descriptors;
+  Device->QueueDescriptorHigh = 0;
+
+  Device->QueueDriverLow = (uint32_t)(uintptr_t)&Available;
+  Device->QueueDriverHigh = 0;
+
+  Device->QueueDeviceLow = (uint32_t)(uintptr_t)&Used;
+  Device->QueueDeviceHigh = 0;
+
+  __asm__ volatile("dmb sy" ::: "memory");
+
+  Device->QueueReady = 1;
+
+  return LinuxiumOk;
+}
+
+static int VirtIoInitializeInput(VirtIoDevice *Device) {
+  int Status = VirtIoInitializeQueue(Device);
+  if (Status == LinuxiumFail) {
+    return LinuxiumFail;
+  }
+
+  Device->Status |= VirtIoStatusDriverOk;
+
+  return LinuxiumOk;
+}
+
+void VirtIoInputPoll(VirtIoDevice *Device) {
+  while (LastUsedIndex != Used.Index) {
+    __asm__ volatile("dmb sy" ::: "memory");
+
+    uint32_t RingIndex = LastUsedIndex % VirtIoQueueSize;
+    uint32_t Id = Used.Ring[RingIndex].Id;
+
+    if (Id >= VirtIoQueueSize)
+      return;
+
+    volatile VirtIoInputEvent *Event = &Events[Id];
+
+    uint16_t Type = Event->Type;
+    uint16_t Code = Event->Code;
+    uint32_t Value = Event->Value;
+
+    if (Type == 1) {
+      printf("Key event: code=%u value=%u\n", Code, Value);
+    }
+
+    Available.Ring[Available.Index % VirtIoQueueSize] = Id;
+    __asm__ volatile("dmb sy" ::: "memory");
+    Available.Index++;
+
+    LastUsedIndex++;
+
+    Device->QueueNotify = 0;
+  }
+}
+
 void InitializeVirtIo(void) {
   for (int Idx = 0; Idx < VirtIoMmioCount; Idx++) {
     uint32_t Address = VirtIoMmioBase + Idx * VirtIoMmioSize;
@@ -117,5 +236,20 @@ void InitializeVirtIo(void) {
     const char *Name = VirtIoDeviceToString(Device->DeviceId);
 
     printf("Detected VirtIo %s device at slot %d\n", Name, Idx + 1);
+
+    int Status = VirtIoInitializeDevice(Device);
+
+    if (Status != LinuxiumOk) {
+      puts("Device Initialization failed\n");
+      continue;
+    }
+
+    Status = VirtIoInitializeInput(Device);
+
+    if (Status == LinuxiumOk) {
+      puts("Device initialized\n");
+    } else {
+      puts("Device Initialization failed\n");
+    }
   }
 }
