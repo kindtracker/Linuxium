@@ -1,7 +1,7 @@
-#include "Helpers/Cpu.h"
 #include <Drivers/Gic.h>
 #include <Drivers/RamFb.h>
 #include <Drivers/Uart.h>
+#include <Drivers/VirtIo.h>
 #include <Kernel/Helpers/Cpu.h>
 #include <Kernel/Interrupts/Interrupts.h>
 #include <Kernel/Panic/Panic.h>
@@ -37,6 +37,9 @@ void LinuxiumStart(uint32_t DeviceTreeAddress) {
   InitializeGic();
   InitializeGicCpu();
 
+  puts("Initializing VirtIo\n");
+  InitializeVirtIo();
+
   const uint8_t *DeviceTree = (const uint8_t *)(uintptr_t)DeviceTreeAddress;
 
   if (DeviceTree[0] != 0xD0 || DeviceTree[1] != 0x0D || DeviceTree[2] != 0xFE ||
@@ -47,8 +50,6 @@ void LinuxiumStart(uint32_t DeviceTreeAddress) {
       asm volatile("wfi");
     }
   }
-
-  printf("Dtb address: 0x%08x\n", (unsigned)DeviceTreeAddress);
 
   puts("Meow\n");
 

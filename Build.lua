@@ -22,6 +22,7 @@ local CFiles = {
 	"Drivers/RamFb.c",
 	"Drivers/Cfg.c",
 	"Drivers/Gic.c",
+	"Drivers/VirtIo.c",
 }
 
 local AssemblyFiles = {
@@ -73,4 +74,6 @@ end
 ObjectFiles = table.concat(ObjectFiles, " ")
 
 Run("arm-none-eabi-gcc -nostdlib -march=armv7-a -T Linker.ld %s -lgcc -o Linuxium.elf", ObjectFiles)
-Run("qemu-system-arm -M virt -device ramfb -kernel Linuxium.elf")
+Run(
+	"qemu-system-arm -M virt -device ramfb -device virtio-mouse-device -device virtio-keyboard-device -kernel Linuxium.elf"
+)
