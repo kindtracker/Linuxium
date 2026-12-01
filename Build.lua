@@ -1,6 +1,6 @@
 local Prefix = "arm-none-eabi-"
 local CFlags =
-	"-O0 -g -march=armv7-a -ffreestanding -fno-builtin -nostdlib -nostdinc -Wall -Wextra -I. -ILibc -IKernel/Libc"
+	"-O0 -g -marm -march=armv7-a -ffreestanding -fno-builtin -nostdlib -nostdinc -Wall -Wextra -I. -ILibc -IKernel/Libc"
 local LDFlags = "-march=armv7-a"
 
 local CCompiler = Prefix .. "cc"

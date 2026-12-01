@@ -12,21 +12,18 @@ static uint8_t FrameBufferAddress[800 * 600 * 3] __attribute__((aligned(16)));
 FrameBufferType FrameBuffer;
 TerminalType Terminal;
 
-void LinuxiumStart(void) {
+void LinuxiumStart(uint32_t DeviceTreeAddress) {
   FrameBuffer.Width = 800;
   FrameBuffer.Height = 600;
   FrameBuffer.Bps = 3;
-
   InitializeTerminal(&FrameBuffer, &Terminal);
 
   printf("Linuxium v%s\n", LinuxiumVersionText);
 
   puts("Initializing Interrupts\n");
   InitializeInterrupts();
-
   puts("Initializing Uart\n");
   InitializeUart();
-
   puts("Initializing RamFb\n");
   InitializeRamFb((uint32_t)(uintptr_t)FrameBufferAddress, 800, 600);
 
@@ -36,6 +33,18 @@ void LinuxiumStart(void) {
   puts("Initializing Gic\n");
   InitializeGic();
   InitializeGicCpu();
+
+  const uint8_t *DeviceTree = (const uint8_t *)(uintptr_t)DeviceTreeAddress;
+
+  if (DeviceTree[0] != 0xD0 || DeviceTree[1] != 0x0D || DeviceTree[2] != 0xFE ||
+      DeviceTree[3] != 0xED) {
+    kPanic("Invalid device tree");
+    for (;;) {
+      asm volatile("wfi");
+    }
+  }
+
+  printf("DTB address: 0x%08x\n", (unsigned)DeviceTreeAddress);
 
   puts("Meow\n");
 

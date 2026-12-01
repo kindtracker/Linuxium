@@ -1,3 +1,6 @@
+.syntax unified
+.arm
+
 .global _Start
 .global InitializeExceptionStacks
 
@@ -46,7 +49,10 @@ InitializeExceptionStacks:
 _Start:
   cpsid if
 
+  mov r5, r2
+
   bl InitializeExceptionStacks
+  mov r0, r5
   bl LinuxiumStart
 
 1:

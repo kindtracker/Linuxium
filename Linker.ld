@@ -2,64 +2,64 @@ ENTRY(_Start)
 
 MEMORY
 {
-    RAM (rwx) : ORIGIN = 0x40000000, LENGTH = 128M
+  RAM (rwx) : ORIGIN = 0x40000000, LENGTH = 128M
 }
 
 SECTIONS
 {
-    . = 0x40010000;
+  . = 0x40010000;
 
-    .text :
-    {
-        KEEP(*(.text.boot))
-        *(.text*)
-    } > RAM
+  .text :
+  {
+    KEEP(*(.text.boot))
+    *(.text*)
+  } > RAM
 
-    .rodata :
-    {
-        *(.rodata*)
-    } > RAM
+  .rodata :
+  {
+    *(.rodata*)
+  } > RAM
 
-    .data :
-    {
-        *(.data*)
-    } > RAM
+  .data :
+  {
+    *(.data*)
+  } > RAM
 
-    .bss :
-    {
-        . = ALIGN(16);
-        _BssStart = .;
-        *(.bss*)
-        *(COMMON)
-        _BssEnd = .;
-    } > RAM
-
+  .bss :
+  {
     . = ALIGN(16);
-    . += 0x4000;
-    _SystemStackTop = .;
+    _BssStart = .;
+    *(.bss*)
+    *(COMMON)
+    _BssEnd = .;
+  } > RAM
 
-    . += 0x1000;
-    _SvcStackTop = .;
+  . = ALIGN(16);
+  . += 0x4000;
+  _SystemStackTop = .;
 
-    . += 0x1000;
-    _UndStackTop = .;
+  . += 0x1000;
+  _SvcStackTop = .;
 
-    . += 0x1000;
-    _AbtStackTop = .;
+  . += 0x1000;
+  _UndStackTop = .;
 
-    . += 0x1000;
-    _IrqStackTop = .;
+  . += 0x1000;
+  _AbtStackTop = .;
 
-    . += 0x1000;
-    _FiqStackTop = .;
+  . += 0x1000;
+  _IrqStackTop = .;
 
-    . = ALIGN(16);
-    _HeapStart = .;
-    _HeapEnd = ORIGIN(RAM) + LENGTH(RAM);
+  . += 0x1000;
+  _FiqStackTop = .;
 
-    /DISCARD/ :
-    {
-        *(.comment*)
-        *(.note*)
-    }
+  . = ALIGN(16);
+  _HeapStart = .;
+  _HeapEnd = ORIGIN(RAM) + LENGTH(RAM);
+
+  /DISCARD/ :
+  {
+      *(.comment*)
+      *(.note*)
+  }
 }
