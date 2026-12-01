@@ -1,7 +1,10 @@
+#include "Helpers/Cpu.h"
 #include <Drivers/Gic.h>
 #include <Drivers/RamFb.h>
 #include <Drivers/Uart.h>
+#include <Kernel/Helpers/Cpu.h>
 #include <Kernel/Interrupts/Interrupts.h>
+#include <Kernel/Panic/Panic.h>
 #include <Kernel/Terminal/Terminal.h>
 
 #include <stddef.h>
@@ -38,13 +41,14 @@ void LinuxiumStart(uint32_t DeviceTreeAddress) {
 
   if (DeviceTree[0] != 0xD0 || DeviceTree[1] != 0x0D || DeviceTree[2] != 0xFE ||
       DeviceTree[3] != 0xED) {
-    kPanic("Invalid device tree");
+    CpuContext *Context = CaptureCurrent();
+    kPanic(Context, "Invalid device tree");
     for (;;) {
       asm volatile("wfi");
     }
   }
 
-  printf("DTB address: 0x%08x\n", (unsigned)DeviceTreeAddress);
+  printf("Dtb address: 0x%08x\n", (unsigned)DeviceTreeAddress);
 
   puts("Meow\n");
 

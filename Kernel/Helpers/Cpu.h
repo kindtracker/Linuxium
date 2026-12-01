@@ -1,5 +1,7 @@
 #pragma once
 #include <stdint.h>
+#include <stdio.h>
+#include <string.h>
 
 typedef struct {
   uint32_t R[13];
@@ -10,7 +12,13 @@ typedef struct {
   uint32_t Spsr;
 } CpuContext;
 
-void CaptureContext(void); // CaptureContext.s
+void CaptureUndefinedContext(void);
+void CapturePrefetchAbortContext(void);
+void CaptureDataAbortContext(void);
+void CaptureIrqContext(void);
+void CaptureFiqContext(void);
+void CaptureSvcContext(void);
+CpuContext *CaptureCurrent(void);
 
 static uint32_t GetCpuMode(void) {
   uint32_t Cpsr;
@@ -52,9 +60,33 @@ static void PrintCpuContext(const CpuContext *Context) {
                              Context->Pc,    Context->Cpsr,  Context->Spsr};
 
   for (uint32_t Idx = 0; Idx < 18; Idx++) {
-    printf("%-4s: 0x%08X  ", Names[Idx], Values[Idx]);
+    printf("%s:", Names[Idx]);
+
+    for (size_t Padding = strlen(Names[Idx]); Padding < 4; Padding++) {
+      putchar(' ');
+    }
+
+    printf(" 0x%08X", Values[Idx]);
 
     if (Idx % 3 == 2 || Idx == 17) {
+      putchar('\n');
+    } else {
+      printf("  ");
+    }
+  }
+}
+
+static void PrintStack(uint32_t StackPointer, uint32_t WordCount) {
+  const uint32_t *Stack = (const uint32_t *)(uintptr_t)StackPointer;
+
+  for (uint32_t Idx = 0; Idx < WordCount; Idx++) {
+    if (Idx % 4 == 0) {
+      printf("0x%08X: ", StackPointer + Idx * 4);
+    }
+
+    printf("%08X ", Stack[Idx]);
+
+    if (Idx % 4 == 3 || Idx == WordCount - 1) {
       putchar('\n');
     }
   }

@@ -43,10 +43,7 @@ static int PrintUnsigned(uint64_t Value, unsigned int Base, bool Uppercase,
   return Count;
 }
 
-int printf(const char *Format, ...) {
-  va_list Arguments;
-  va_start(Arguments, Format);
-
+int vprintf(const char *Format, va_list Arguments) {
   int Count = 0;
 
   while (*Format) {
@@ -159,7 +156,6 @@ int printf(const char *Format, ...) {
 
       Count += PrintUnsigned(Value, *Format == 'u' ? 10 : 16, *Format == 'X',
                              Width, Padding);
-
       break;
     }
 
@@ -173,8 +169,12 @@ int printf(const char *Format, ...) {
 
     default:
       putchar('%');
-      putchar(*Format);
-      Count += 2;
+      if (*Format) {
+        putchar(*Format);
+        Count += 2;
+      } else {
+        Count++;
+      }
       break;
     }
 
@@ -182,6 +182,15 @@ int printf(const char *Format, ...) {
       Format++;
     }
   }
+
+  return Count;
+}
+
+int printf(const char *Format, ...) {
+  va_list Arguments;
+  va_start(Arguments, Format);
+
+  int Count = vprintf(Format, Arguments);
 
   va_end(Arguments);
   return Count;

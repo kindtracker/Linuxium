@@ -1,6 +1,6 @@
 local Prefix = "arm-none-eabi-"
 local CFlags =
-	"-O0 -g -marm -march=armv7-a -ffreestanding -fno-builtin -nostdlib -nostdinc -Wall -Wextra -I. -ILibc -IKernel/Libc"
+	"-O0 -g -marm -march=armv7-a -ffreestanding -fno-builtin -nostdlib -nostdinc -Wall -Wextra -I. -ILibc -IKernel/Libc -Wno-unused-function"
 local LDFlags = "-march=armv7-a"
 
 local CCompiler = Prefix .. "cc"
@@ -14,6 +14,7 @@ local CFiles = {
 	"Kernel/Terminal/Terminal.c",
 	"Kernel/MemoryManagent/pMemory.c",
 	"Kernel/Interrupts/Interrupts.c",
+	"Kernel/Panic/Panic.c",
 	"Kernel/Libc/stdio.c",
 	"Libc/stdio.c",
 	"Libc/string.c",
@@ -25,6 +26,7 @@ local CFiles = {
 
 local AssemblyFiles = {
 	"Kernel/Boot/Start.s",
+	"Kernel/Helpers/CaptureContext.s",
 	"Kernel/Interrupts/Handlers.s",
 	"Kernel/Interrupts/Vectors.s",
 }

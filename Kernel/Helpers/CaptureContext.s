@@ -48,6 +48,32 @@ CaptureContext CaptureIrqContext,           4, IrqMessage
 CaptureContext CaptureFiqContext,           4, FiqMessage
 CaptureContext CaptureSvcContext,           4, SvcMessage
 
+.global CaptureCurrent
+.type CaptureCurrent, %function
+
+CaptureCurrent:
+    sub sp, sp, #72
+    stmia sp, {r0-r12}
+
+    add r1, sp, #72
+    str r1, [sp, #52]
+    str lr, [sp, #56]
+
+    mov r1, lr
+    str r1, [sp, #60]
+
+    mrs r1, cpsr
+    str r1, [sp, #64]
+
+    mov r1, #0
+    str r1, [sp, #68]
+
+    mov r0, sp
+    add sp, sp, #72
+    bx lr
+
+.size CaptureCurrent, . - CaptureCurrent
+
 .section .rodata
 .align 2
 
@@ -68,3 +94,6 @@ FiqMessage:
 
 SvcMessage:
     .asciz "Supervisor Call"
+
+CurrentMessage:
+    .asciz "Current Context"

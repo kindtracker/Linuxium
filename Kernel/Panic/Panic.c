@@ -2,11 +2,14 @@
 #include <Kernel/Panic/Panic.h>
 
 #include <stdarg.h>
+#include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
 
-void kPanic(const CpuContext *Context, const char *Format, ...) {
+void kPanic(CpuContext *Context, const char *Format, ...) {
   puts("\nKernel panic!\n");
+
+  puts("Reason: ");
 
   va_list Arguments;
   va_start(Arguments, Format);
@@ -17,8 +20,9 @@ void kPanic(const CpuContext *Context, const char *Format, ...) {
     uint32_t CpuMode = Context->Cpsr & 0x1F;
 
     printf("\nCpu Mode: %s\n", GetCpuModeName(CpuMode));
-
+    putchar('\n');
     PrintCpuContext(Context);
+    putchar('\n');
     PrintStack(Context->Sp, 128);
   }
 
