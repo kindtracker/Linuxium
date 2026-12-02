@@ -15,6 +15,7 @@ local CFiles = {
 	"Kernel/MemoryManagent/pMemory.c",
 	"Kernel/Interrupts/Interrupts.c",
 	"Kernel/Panic/Panic.c",
+	"Kernel/Input/Keyboard.c",
 	"Kernel/Libc/stdio.c",
 	"Libc/stdio.c",
 	"Libc/string.c",

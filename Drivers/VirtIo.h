@@ -8,6 +8,7 @@
 
 #define VirtIoQueueSize 8
 
+#define VirtIoFeatureVersion1 (1U << 0)
 #define VirtIoStatusAcknowledge 1
 #define VirtIoStatusDriver 2
 #define VirtIoStatusDriverOk 4
@@ -21,6 +22,8 @@ typedef struct __attribute__((packed)) {
   uint32_t VendorId;
   uint32_t Features;
   uint32_t FeatureSelect;
+  uint32_t DeviceFeatures;
+  uint32_t DeviceFeatureSelect;
   uint32_t DriverFeatures;
   uint32_t DriverFeatureSelect;
   uint32_t QueueSelect;
@@ -79,6 +82,10 @@ typedef struct __attribute__((packed)) {
   uint32_t Value;
 } VirtIoInputEvent;
 
+extern VirtIoDevice *VirtIoDevices[32];
+extern int VirtIoDeviceCount;
+
+const char *VirtIoDeviceToString(uint32_t DeviceId);
 void VirtIoInputPoll(VirtIoDevice *Device);
 
 void InitializeVirtIo(void);

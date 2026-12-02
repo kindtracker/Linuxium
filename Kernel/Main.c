@@ -1,8 +1,10 @@
+#include "Input/Keyboard.h"
 #include <Drivers/Gic.h>
 #include <Drivers/RamFb.h>
 #include <Drivers/Uart.h>
 #include <Drivers/VirtIo.h>
 #include <Kernel/Helpers/Cpu.h>
+#include <Kernel/Input/Keyboard.h>
 #include <Kernel/Interrupts/Interrupts.h>
 #include <Kernel/Panic/Panic.h>
 #include <Kernel/Terminal/Terminal.h>
@@ -52,6 +54,10 @@ void LinuxiumStart(uint32_t DeviceTreeAddress) {
   }
 
   puts("Meow\n");
+
+  while (true) {
+    KeyboardPoll();
+  }
 
   for (;;) {
     asm volatile("wfi");
